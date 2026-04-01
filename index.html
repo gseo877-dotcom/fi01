@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<div id="result"></div>
+</div>
+
+<script>
+const questions=[
+{q:"연인이 연락이 없을 때?",type:"attachment",a:[
+  {text:"불안하고 계속 확인한다",score:2},
+  {text:"그냥 기다린다",score:0}
+]},
+{q:"데이트 스타일은?",type:"expression",a:[
+  {text:"계획적으로 준비한다",score:1},
+  {text:"즉흥적으로 즐긴다",score:0}
+]},
+{q:"싸웠을 때?",type:"conflict",a:[
+  {text:"바로 풀어야 한다",score:2},
+  {text:"시간 두고 정리한다",score:0}
+]},
+{q:"애정 표현은?",type:"expression",a:[
+  {text:"자주 한다",score:2},
+  {text:"필요할 때만",score:0}
+]},
+{q:"연애에서 중요한 건?",type:"attachment",a:[
+  {text:"안정감",score:2},
+  {text:"자유",score:0}
+]}
+];
+
+let index=0;
+let resultScore={attachment:0,expression:0,conflict:0};
+
+function render(){
+const q=questions[index];
+document.getElementById("question").innerText=q.q;
+const answersDiv=document.getElementById("answers");
+answersDiv.innerHTML="";
+
+q.a.forEach(ans=>{
+const btn=document.createElement("button");
+btn.innerText=ans.text;
+btn.onclick=()=>select(ans);
+answersDiv.appendChild(btn);
+});
+
+// 진행률
+document.getElementById("bar").style.width=((index)/questions.length)*100+"%";
+}
+
+function select(ans){
+resultScore[questions[index].type]+=ans.score;
+index++;
+if(index<questions.length){
+render();
+}else{
+showResult();
+}
+}
+
+function showResult(){
+document.getElementById("answers").innerHTML="";
+document.getElementById("question").innerText="결과 분석";
+
+let style="";
+let match="";
+let detail="";
+
+if(resultScore.attachment>=4){
+  style="감정 몰입형 (불안형)";
+  match="자유롭지만 안정감을 주는 사람";
+  detail="상대에게 깊이 빠지는 타입. 하지만 과도한 기대는 관계를 무너뜨린다.";
+}
+else if(resultScore.expression>=3){
+  style="표현 적극형";
+  match="감정 반응이 좋은 사람";
+  detail="애정 표현이 강점. 하지만 상대가 부담을 느낄 수 있다.";
+}
+else{
+  style="독립형";
+  match="표현 많은 사람";
+  detail="자유를 중요시하는 타입. 하지만 차갑게 보일 수 있다.";
+}
+
+const total = `
+<b>당신의 연애 스타일:</b> ${style}<br>
+<b>성향 분석:</b> ${detail}<br>
+<b>추천 궁합:</b> ${match}<br><br>
+<button onclick="location.reload()">다시하기</button>
+`;
+
+document.getElementById("result").innerHTML=total;
+}
+
+render();
+</script>
+</body>
+</html>
